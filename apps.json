@@ -68,5 +68,15 @@
         "icon":  "📝",
         "badge":  "PWA",
         "color":  "#2563eb"
+    },
+    {
+        "id":  "kho-setup",
+        "name":  "Máy chủ Kho",
+        "desc":  "Đổi link / chia sẻ máy mới",
+        "url":  "/kho-pwa/",
+        "group":  "Kho \u0026 ERP",
+        "icon":  "⚙️",
+        "badge":  "CÀI",
+        "color":  "#64748b"
     }
 ]

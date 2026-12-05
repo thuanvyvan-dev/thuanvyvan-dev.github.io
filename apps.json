@@ -1,52 +1,62 @@
 [
-  {
-    "id": "vocab-miner",
-    "name": "VOCAB-MINER",
-    "desc": "Trung · Pháp · FSRS-5 & Luyện Nói",
-    "url": "/vocab-pwa/go/",
-    "group": "Học Ngoại Ngữ",
-    "icon": "🔥",
-    "badge": "PWA",
-    "color": "#f59e0b"
-  },
-  {
-    "id": "vocab-userscript",
-    "name": "Userscript PC",
-    "desc": "Tampermonkey tự gom từ khi lướt web",
-    "url": "/vocab-pwa/vocab-miner-loader.user.js",
-    "group": "Học Ngoại Ngữ",
-    "icon": "⚡",
-    "badge": "PC",
-    "color": "#a855f7"
-  },
-  {
-    "id": "kho-hc",
-    "name": "Kho Hóa Chất",
-    "desc": "Quản lý tồn & xuất nhập hóa chất",
-    "url": "/kho-pwa/kho/",
-    "group": "Kho & ERP",
-    "icon": "🧪",
-    "badge": "PWA",
-    "color": "#0ea5e9"
-  },
-  {
-    "id": "kho-gc",
-    "name": "Kho Gia Công",
-    "desc": "Theo dõi gia công ngoài",
-    "url": "/kho-pwa/gc/",
-    "group": "Kho & ERP",
-    "icon": "🏭",
-    "badge": "PWA",
-    "color": "#a855f7"
-  },
-  {
-    "id": "kho-can",
-    "name": "Cân Hàng",
-    "desc": "Cân hàng & Kho phế",
-    "url": "/kho-pwa/can/",
-    "group": "Kho & ERP",
-    "icon": "⚖️",
-    "badge": "PWA",
-    "color": "#22c55e"
-  }
+    {
+        "id":  "vocab-miner",
+        "name":  "VOCAB-MINER",
+        "desc":  "Trung · Pháp · FSRS-5 \u0026 Luyện Nói",
+        "url":  "/vocab-pwa/go/",
+        "group":  "Học Ngoại Ngữ",
+        "icon":  "🔥",
+        "badge":  "PWA",
+        "color":  "#f59e0b"
+    },
+    {
+        "id":  "vocab-userscript",
+        "name":  "Userscript PC",
+        "desc":  "Tampermonkey tự gom từ khi lướt web",
+        "url":  "/vocab-pwa/vocab-miner-loader.user.js",
+        "group":  "Học Ngoại Ngữ",
+        "icon":  "⚡",
+        "badge":  "PC",
+        "color":  "#a855f7"
+    },
+    {
+        "id":  "kho-hc",
+        "name":  "Kho Hóa Chất",
+        "desc":  "Quản lý tồn \u0026 xuất nhập hóa chất",
+        "url":  "/kho-pwa/kho/",
+        "group":  "Kho \u0026 ERP",
+        "icon":  "🧪",
+        "badge":  "PWA",
+        "color":  "#0ea5e9"
+    },
+    {
+        "id":  "kho-gc",
+        "name":  "Kho Gia Công",
+        "desc":  "Theo dõi gia công ngoài",
+        "url":  "/kho-pwa/gc/",
+        "group":  "Kho \u0026 ERP",
+        "icon":  "🏭",
+        "badge":  "PWA",
+        "color":  "#a855f7"
+    },
+    {
+        "id":  "kho-can",
+        "name":  "Cân Hàng",
+        "desc":  "Cân hàng \u0026 Kho phế",
+        "url":  "/kho-pwa/can/",
+        "group":  "Kho \u0026 ERP",
+        "icon":  "⚖️",
+        "badge":  "PWA",
+        "color":  "#22c55e"
+    },
+    {
+        "id":  "kho-khi",
+        "name":  "Kho Khí",
+        "desc":  "Bình khí · Kho_Khi",
+        "url":  "/kho-pwa/khi/",
+        "group":  "Kho \u0026 ERP",
+        "icon":  "💨",
+        "badge":  "PWA",
+        "color":  "#0d9488"
+    }
 ]

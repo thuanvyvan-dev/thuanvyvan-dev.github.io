@@ -58,5 +58,15 @@
         "icon":  "💨",
         "badge":  "PWA",
         "color":  "#0d9488"
+    },
+    {
+        "id":  "kho-log",
+        "name":  "Nhật Ký Kho",
+        "desc":  "Ghi việc · nhận xe · báo cáo",
+        "url":  "/kho-pwa/log/",
+        "group":  "Kho \u0026 ERP",
+        "icon":  "📝",
+        "badge":  "PWA",
+        "color":  "#2563eb"
     }
 ]

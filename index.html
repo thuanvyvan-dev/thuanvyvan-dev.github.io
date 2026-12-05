@@ -2,12 +2,197 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Danh mục App Kho</title>
-<script>location.replace('/kho-pwa/' + location.search + location.hash);</script>
-<noscript><meta http-equiv="refresh" content="0;url=/kho-pwa/"></noscript>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<meta name="mobile-web-app-capable" content="yes">
+<title>App Hub</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+  // Tương thích ngược cho link cài Kho cũ (#u=...)
+  if (location.hash && location.hash.indexOf('#u=') === 0) {
+    location.replace('/kho-pwa/' + location.search + location.hash);
+  }
+</script>
+<style>
+  :root {
+    --bg: #09090b; --card: #141418; --card2: #1c1c22; --border: #27272f;
+    --text: #fafafa; --muted: #a1a1aa; --accent: #f59e0b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 18px 14px 40px; }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .head h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -.3px; }
+  .head-actions { display: flex; gap: 8px; }
+  .btn-pill {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .search {
+    width: 100%; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 14px; margin-bottom: 14px; display: none;
+  }
+  .group-title {
+    font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--muted); margin: 16px 2px 8px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .tile {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px; text-decoration: none; color: inherit; position: relative;
+    transition: transform .12s ease, border-color .15s ease; min-height: 112px;
+  }
+  .tile:active { transform: scale(.97); }
+  .tile-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .tile-icon {
+    width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: var(--card2); border: 1px solid var(--border);
+  }
+  .tile-badge {
+    font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+    background: var(--card2); color: var(--muted); border: 1px solid var(--border);
+  }
+  .tile-name { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.25; }
+  .tile-desc { font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .tile-del {
+    position: absolute; top: 8px; right: 8px; border: 0; background: rgba(239,68,68,.2);
+    color: #fca5a5; border-radius: 999px; width: 22px; height: 22px; font-size: 12px; font-weight: 900; cursor: pointer;
+  }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 99;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px;
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 16px; color: #fbbf24; }
+  .modal input {
+    width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 14px; margin-bottom: 10px;
+  }
+  .modal-btns { display: flex; gap: 8px; }
+  .modal-btns button { flex: 1; padding: 11px; border-radius: 10px; border: 0; font-weight: 800; cursor: pointer; }
+  .btn-ok { background: var(--accent); color: #09090b; }
+  .btn-no { background: var(--card2); color: var(--muted); }
+</style>
 </head>
-<body style="font:16px sans-serif;padding:24px">
-  <p>Đang chuyển sang <a href="/kho-pwa/">Danh mục App Kho</a>…</p>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>🚀 App Hub</h1>
+    <div class="head-actions">
+      <button class="btn-pill" id="btnPin">+ Ghim riêng</button>
+      <button class="btn-pill" id="btnInst" style="display:none;background:#fbbf24;color:#09090b;border:0;">📲 Cài Hub</button>
+    </div>
+  </div>
+  <input class="search" id="searchBox" placeholder="Tìm nhanh app...">
+  <div id="hub"></div>
+</div>
+
+<div class="modal-bg" id="pinModal">
+  <div class="modal">
+    <h3>📌 Ghim lối tắt riêng (chỉ lưu trên máy)</h3>
+    <input id="pName" placeholder="Tên app (vd: Nhà Trọ)">
+    <input id="pUrl" type="url" placeholder="Link (https://... hoặc /...)">
+    <input id="pIcon" placeholder="Icon (vd: 🏠)" value="🔗">
+    <div class="modal-btns">
+      <button class="btn-no" id="pCancel">Hủy</button>
+      <button class="btn-ok" id="pSave">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var LS_PINS = 'HUB_LOCAL_PINS_V1';
+  var FALLBACK_APPS = [
+    { id: 'vocab-miner', name: 'VOCAB-MINER', desc: 'Trung · Pháp · FSRS-5 & Luyện Nói', url: '/vocab-pwa/go/', group: 'Học Ngoại Ngữ', icon: '🔥', badge: 'PWA', color: '#f59e0b' },
+    { id: 'vocab-userscript', name: 'Userscript PC', desc: 'Tampermonkey tự gom từ khi lướt web', url: '/vocab-pwa/vocab-miner-loader.user.js', group: 'Học Ngoại Ngữ', icon: '⚡', badge: 'PC', color: '#a855f7' },
+    { id: 'kho-hc', name: 'Kho Hóa Chất', desc: 'Quản lý tồn & xuất nhập hóa chất', url: '/kho-pwa/kho/', group: 'Kho & ERP', icon: '🧪', badge: 'PWA', color: '#0ea5e9' },
+    { id: 'kho-gc', name: 'Kho Gia Công', desc: 'Theo dõi gia công ngoài', url: '/kho-pwa/gc/', group: 'Kho & ERP', icon: '🏭', badge: 'PWA', color: '#a855f7' },
+    { id: 'kho-can', name: 'Cân Hàng', desc: 'Cân hàng & Kho phế', url: '/kho-pwa/can/', group: 'Kho & ERP', icon: '⚖️', badge: 'PWA', color: '#22c55e' }
+  ];
+
+  var apps = FALLBACK_APPS;
+  function getPins() { try { return JSON.parse(localStorage.getItem(LS_PINS) || '[]') || []; } catch (_) { return []; } }
+  function savePins(list) { try { localStorage.setItem(LS_PINS, JSON.stringify(list)); } catch (_) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+  function render() {
+    var pins = getPins().map(function (p, idx) {
+      return { id: 'pin_' + idx, _pinIdx: idx, name: p.name, desc: p.url, url: p.url, group: 'Lối tắt riêng', icon: p.icon || '🔗', badge: 'RIÊNG', color: '#f59e0b' };
+    });
+    var all = apps.concat(pins);
+    var sb = document.getElementById('searchBox');
+    sb.style.display = all.length > 6 ? 'block' : 'none';
+    var q = (sb.value || '').toLowerCase().trim();
+    var filtered = q ? all.filter(function (a) { return (a.name + ' ' + a.desc + ' ' + a.group).toLowerCase().includes(q); }) : all;
+
+    var groups = [], byGroup = {};
+    filtered.forEach(function (a) {
+      var g = a.group || 'Khác';
+      if (!byGroup[g]) { byGroup[g] = []; groups.push(g); }
+      byGroup[g].push(a);
+    });
+
+    document.getElementById('hub').innerHTML = groups.map(function (g) {
+      return '<div class="group-title">' + esc(g) + '</div><div class="grid">' +
+        byGroup[g].map(function (a) {
+          var borderStyle = a.color ? 'border-color:' + esc(a.color) + '44;' : '';
+          return '<a class="tile" href="' + esc(a.url) + '" style="' + borderStyle + '">' +
+            (a._pinIdx != null ? '<button class="tile-del" data-del="' + a._pinIdx + '">×</button>' : '') +
+            '<div class="tile-top"><div class="tile-icon">' + esc(a.icon || '📱') + '</div>' +
+            (a._pinIdx == null ? '<span class="tile-badge">' + esc(a.badge || 'APP') + '</span>' : '') + '</div>' +
+            '<div><div class="tile-name">' + esc(a.name) + '</div><div class="tile-desc">' + esc(a.desc || '') + '</div></div>' +
+          '</a>';
+        }).join('') + '</div>';
+    }).join('') || '<p style="color:var(--muted);text-align:center;">Không tìm thấy app nào.</p>';
+
+    document.querySelectorAll('[data-del]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var idx = parseInt(b.getAttribute('data-del'), 10);
+        var list = getPins(); list.splice(idx, 1); savePins(list); render();
+      };
+    });
+  }
+
+  document.getElementById('searchBox').oninput = render;
+  document.getElementById('btnPin').onclick = function () { document.getElementById('pinModal').style.display = 'flex'; };
+  document.getElementById('pCancel').onclick = function () { document.getElementById('pinModal').style.display = 'none'; };
+  document.getElementById('pSave').onclick = function () {
+    var name = document.getElementById('pName').value.trim();
+    var url = document.getElementById('pUrl').value.trim();
+    var icon = document.getElementById('pIcon').value.trim() || '🔗';
+    if (!name || !url) return;
+    var list = getPins(); list.push({ name: name, url: url, icon: icon }); savePins(list);
+    document.getElementById('pName').value = ''; document.getElementById('pUrl').value = '';
+    document.getElementById('pinModal').style.display = 'none';
+    render();
+  };
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  var dp = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); dp = e;
+    var b = document.getElementById('btnInst');
+    b.style.display = 'inline-block';
+    b.onclick = function () { b.style.display = 'none'; if (dp) dp.prompt(); };
+  });
+
+  render();
+  fetch('apps.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (list) {
+    if (Array.isArray(list) && list.length) { apps = list; render(); }
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
   "name": "Luyện Phỏng Vấn",
   "short_name": "Phỏng Vấn",
   "description": "Luyện trả lời phỏng vấn mỗi ngày",
-  "version": "2026-12-10.1101",
+  "version": "2026-12-10.1432",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

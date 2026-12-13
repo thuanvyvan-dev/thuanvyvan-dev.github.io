@@ -1,5 +1,15 @@
 [
     {
+        "id": "vibe-mobile",
+        "name": "Vibe Code AI",
+        "desc": "Codex · Claude · Agy + gửi ảnh chụp màn hình",
+        "url": "/vibe/",
+        "group": "AI & Vibecode",
+        "icon": "⚡",
+        "badge": "CLI",
+        "color": "#f59e0b"
+    },
+    {
         "id": "vocab-miner",
         "name": "VOCAB-MINER",
         "desc": "Trung · Pháp · FSRS-5 & Luyện Nói",

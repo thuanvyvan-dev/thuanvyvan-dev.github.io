@@ -88,5 +88,25 @@
         "icon": "⚙️",
         "badge": "CÀI",
         "color": "#64748b"
+    },
+    {
+        "id": "alaya-hub",
+        "name": "Alaya Hub (điện thoại)",
+        "desc": "Bật/tắt ADB Wi-Fi, kéo code, dọn cache. Chỉ mở trên điện thoại có Termux",
+        "url": "http://127.0.0.1:17890/vibe/hub",
+        "group": "Hệ thống",
+        "icon": "⚡",
+        "badge": "MÁY",
+        "color": "#3b82f6"
+    },
+    {
+        "id": "alaya-vibe",
+        "name": "Alaya Vibe",
+        "desc": "Chat AI (Codex / Agy / Claude) ngay trên điện thoại",
+        "url": "http://127.0.0.1:17890/vibe",
+        "group": "Hệ thống",
+        "icon": "🚀",
+        "badge": "MÁY",
+        "color": "#8b5cf6"
     }
 ]

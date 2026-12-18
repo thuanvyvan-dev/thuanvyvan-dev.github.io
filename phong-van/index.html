@@ -88,6 +88,10 @@ audio{width:100%;margin:8px 0}
 .ls b{display:block;margin-bottom:4px}
 .ls p{color:var(--mu);font-size:14px;line-height:1.5;margin:6px 0 0;white-space:pre-line}
 .ls .row2{margin-top:6px}
+.ls .kp{color:var(--tx);opacity:.8;font-size:13px;line-height:1.45;margin:2px 0 4px}
+.ls summary{cursor:pointer;margin-top:6px}
+.rem ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.rem li{margin:3px 0}
 .sumg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
 .sumg div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 2px;text-align:center;font-size:22px}
 .sumg b{display:block;font-size:22px}
@@ -123,7 +127,7 @@ audio{width:100%;margin:8px 0}
 <script>
 (function () {
 'use strict';
-var VER = '2026-12-18.1149';
+var VER = '2026-12-18.1204';
 
 /* ---------- tiện ích ---------- */
 function $(s) { return document.querySelector(s); }
@@ -529,42 +533,68 @@ function glossList() {
   });
   $('#list').innerHTML = h || '<div class="note">Không tìm thấy.</div>';
 }
-/* ---------- tab Nghe: bấm là đọc câu mẫu tiếng Anh, lặp N lần ---------- */
-var LT = 0, LP = null;
+/* ---------- tab Nghe: giọng Microsoft neural đóng gói sẵn (audio.enc.json), thiếu thì giọng máy ---------- */
+var LT = 0, LP = null, AUD = null, AUDst = '', aEl = null;
 function lWords(t) { return (t.match(/\S+/g) || []).length; }
-function lMin(n, reps) { return Math.max(1, Math.round(n / (150 * cfg().rate) * reps)); }
-function listenStop() { LT++; LP = null; stopSpeak(); }
+function lMin(n, reps) { return Math.max(1, Math.round(n / 140 * reps)); }
+function loadAudio() {
+  if (AUD || AUDst === 'load') return;
+  AUDst = 'load';
+  fetch('audio.enc.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (enc) { return decrypt(enc, localStorage.getItem('PV_CODE') || ''); })
+    .then(function (m) {
+      AUD = {};
+      Object.keys(m || {}).forEach(function (id) { AUD[id] = URL.createObjectURL(new Blob([b64(m[id])], { type: 'audio/mpeg' })); });
+      AUDst = Object.keys(AUD).length ? 'ok' : 'none';
+    })
+    .catch(function () { AUD = {}; AUDst = 'none'; })
+    .then(function () { if (view === 'listen') render(); });
+}
+function listenStop() { LT++; LP = null; stopSpeak(); if (aEl) { try { aEl.pause(); } catch (e) {} aEl = null; } }
 function listenRun(ids, reps) {
   listenStop();
-  var tok = LT, queue = [], qi = 0, si = 0, sents = [];
+  var tok = LT, queue = [], qi = 0;
   for (var r = 1; r <= reps; r++) ids.forEach(function (id) { queue.push({ id: id, rep: r }); });
+  function done() { if (tok === LT) setTimeout(next, 900); }
   function next() {
     if (tok !== LT) return;
     if (qi >= queue.length) { LP = null; if (view === 'listen') render(); return; }
-    var it = queue[qi];
-    if (si === 0) {
-      var sc = DATA.listen.filter(function (x) { return x.id === it.id; })[0];
-      sents = sc.en.replace(/\n+/g, ' ').match(/[^.!?]+[.!?]+["']?\s*|[^.!?]+$/g) || [sc.en];
-      LP = { id: it.id, rep: it.rep, n: reps };
-      if (view === 'listen') render();
+    var it = queue[qi++];
+    var sc = DATA.listen.filter(function (x) { return x.id === it.id; })[0];
+    LP = { id: it.id, rep: it.rep, n: reps, i: qi, t: queue.length };
+    if (view === 'listen') { render(); var el = document.getElementById('ls-' + it.id); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (AUD && AUD[it.id]) {
+      aEl = new Audio(AUD[it.id]);
+      aEl.playbackRate = cfg().rate / 0.9;
+      aEl.onended = done;
+      aEl.onerror = done;
+      var pr = aEl.play(); if (pr && pr.catch) pr.catch(function () { toast('Không phát được âm thanh'); LP = null; if (view === 'listen') render(); });
+      return;
     }
-    if (si >= sents.length) { qi++; si = 0; setTimeout(next, 800); return; }
-    var ok = speak(sents[si++], 'en', function () { if (tok === LT) setTimeout(next, 120); });
-    if (!ok) { LP = null; if (view === 'listen') render(); }
+    var sents = sc.en.replace(/\n+/g, ' ').match(/[^.!?]+[.!?]+["']?\s*|[^.!?]+$/g) || [sc.en], si = 0;
+    (function say() {
+      if (tok !== LT) return;
+      if (si >= sents.length) return done();
+      if (!speak(sents[si++], 'en', function () { if (tok === LT) setTimeout(say, 120); })) { LP = null; if (view === 'listen') render(); }
+    })();
   }
   next();
 }
 function vListen() {
-  var all = DATA.listen || [], tot = 0;
+  var all = DATA.listen || [], tot = 0, g = '';
   all.forEach(function (x) { tot += lWords(x.en); });
-  var h = '<button class="back" data-act="home">← Về</button><div class="h">🎧 Nghe mẫu · tiếng Anh</div><div class="note">Bấm là nghe. Nghe 3 lần, rồi tự nói theo. Tốc độ chỉnh ở ⚙️.</div>';
-  h += LP ? '<button class="btn-pri btn-big" data-act="lstop">⏹ Dừng (lần ' + LP.rep + '/' + LP.n + ')</button>'
-    : '<button class="btn-pri btn-big" data-act="lplay" data-id="*" data-n="3">▶ Nghe tất cả ×3 (~' + lMin(tot, 3) + ' phút)</button>';
+  var voice = AUDst === 'ok' ? '🎙 Giọng Microsoft neural' : AUDst === 'load' ? '⏳ Đang tải giọng…' : 'Giọng máy (chưa có giọng neural)';
+  var h = '<button class="back" data-act="home">← Về</button><div class="h">🎧 Nghe mẫu · tiếng Anh</div><div class="note">' + voice + ' · nghe 3 lần rồi nói theo · tốc độ ở ⚙️</div>';
+  if ((DATA.remember || []).length) h += '<details class="ls rem"><summary><b>📌 Nhớ nhanh trước giờ G</b></summary><ul>' + DATA.remember.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></details>';
+  h += LP ? '<button class="btn-pri btn-big" data-act="lstop">⏹ Dừng · bài ' + LP.i + '/' + LP.t + '</button>'
+    : '<button class="btn-pri btn-big" data-act="lplay" data-id="*" data-n="1">▶ Nghe liền tất cả (~' + lMin(tot, 1) + ' phút)</button>';
   all.forEach(function (x) {
-    var w = lWords(x.en), on = LP && LP.id === x.id;
-    h += '<div class="ls' + (on ? ' on' : '') + '"><b>' + esc(x.title) + '</b><div class="meta">' + w + ' từ · ~' + lMin(w, 1) + ' phút</div>' +
-      '<div class="row2"><button data-act="lplay" data-id="' + esc(x.id) + '" data-n="1">▶ ×1</button><button data-act="lplay" data-id="' + esc(x.id) + '" data-n="3">▶ ×3</button></div>' +
-      '<p>' + esc(x.en) + '</p></div>';
+    if (x.g && x.g !== g) { g = x.g; h += '<div class="h">' + esc(g) + '</div>'; }
+    var on = LP && LP.id === x.id;
+    h += '<div class="ls' + (on ? ' on' : '') + '" id="ls-' + esc(x.id) + '"><b>' + esc(x.title) + (on ? ' <span class="meta">· lần ' + LP.rep + '/' + LP.n + '</span>' : '') + '</b>' +
+      (x.vi ? '<div class="kp">' + esc(x.vi) + '</div>' : '') +
+      '<div class="row2"><button data-act="lplay" data-id="' + esc(x.id) + '" data-n="1">▶ ×1</button><button data-act="lplay" data-id="' + esc(x.id) + '" data-n="3">🔁 ×3</button></div>' +
+      '<details' + (on ? ' open' : '') + '><summary class="meta">Xem chữ</summary><p>' + esc(x.en) + '</p></details></div>';
   });
   return h;
 }
@@ -669,7 +699,7 @@ function act(a, d) {
       abortRec(); stopSpeak(); if (S) { S.paused = true; saveSession(); } view = 'home'; render(); break;
     case 'listen':
       abortRec(); stopSpeak(); if (view === 'card' && S) { S.paused = true; saveSession(); }
-      view = 'listen'; render(); window.scrollTo(0, 0); break;
+      view = 'listen'; loadAudio(); render(); window.scrollTo(0, 0); break;
     case 'lplay': listenRun(d.id === '*' ? DATA.listen.map(function (x) { return x.id; }) : [d.id], parseInt(d.n, 10) || 1); break;
     case 'lstop': listenStop(); render(); break;
     case 'home': listenStop(); abortRec(); stopSpeak(); view = 'home'; render(); window.scrollTo(0, 0); break;

@@ -112,6 +112,7 @@ audio{width:100%;margin:8px 0}
 <div id="top" class="hide"><div class="in">
   <div class="pills" id="pills"></div>
   <div class="mid" id="mid"></div>
+  <button class="ib" data-act="listen" aria-label="Nghe mẫu" title="Nghe mẫu tiếng Anh">🎧</button>
   <button class="ib" id="scr" data-act="script" title="Chữ Phồn / Giản"></button>
   <button class="ib" data-act="settings" aria-label="Cài đặt">⚙️</button>
 </div></div>
@@ -122,7 +123,7 @@ audio{width:100%;margin:8px 0}
 <script>
 (function () {
 'use strict';
-var VER = '2026-12-18.1146';
+var VER = '2026-12-18.1149';
 
 /* ---------- tiện ích ---------- */
 function $(s) { return document.querySelector(s); }
@@ -666,7 +667,9 @@ function act(a, d) {
     case 'resume': S.paused = false; saveSession(); view = 'card'; newCard(); break;
     case 'pause':
       abortRec(); stopSpeak(); if (S) { S.paused = true; saveSession(); } view = 'home'; render(); break;
-    case 'listen': view = 'listen'; render(); break;
+    case 'listen':
+      abortRec(); stopSpeak(); if (view === 'card' && S) { S.paused = true; saveSession(); }
+      view = 'listen'; render(); window.scrollTo(0, 0); break;
     case 'lplay': listenRun(d.id === '*' ? DATA.listen.map(function (x) { return x.id; }) : [d.id], parseInt(d.n, 10) || 1); break;
     case 'lstop': listenStop(); render(); break;
     case 'home': listenStop(); abortRec(); stopSpeak(); view = 'home'; render(); window.scrollTo(0, 0); break;

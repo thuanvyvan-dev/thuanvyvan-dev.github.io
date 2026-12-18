@@ -1,5 +1,5 @@
 'use strict';
-var C = 'pv-2026-12-18.1146';
+var C = 'pv-2026-12-18.1149';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './data.enc.json'];
 
 self.addEventListener('install', function (e) {

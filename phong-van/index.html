@@ -83,6 +83,11 @@ audio{width:100%;margin:8px 0}
 .trow .z{font-size:22px;line-height:1.5}
 .trow .p{color:var(--ac);font-size:14px}
 .back{margin-bottom:8px}
+.ls{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
+.ls.on{border-color:var(--ac)}
+.ls b{display:block;margin-bottom:4px}
+.ls p{color:var(--mu);font-size:14px;line-height:1.5;margin:6px 0 0;white-space:pre-line}
+.ls .row2{margin-top:6px}
 .sumg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
 .sumg div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 2px;text-align:center;font-size:22px}
 .sumg b{display:block;font-size:22px}
@@ -117,7 +122,7 @@ audio{width:100%;margin:8px 0}
 <script>
 (function () {
 'use strict';
-var VER = '2026-12-10.1432';
+var VER = '2026-12-18.1146';
 
 /* ---------- tiện ích ---------- */
 function $(s) { return document.querySelector(s); }
@@ -423,6 +428,7 @@ function vHome() {
   if (S && S.queue.length) h += '<button class="btn-pri btn-big" data-act="resume">▶ Tiếp tục hiệp dở (' + S.done + '/' + S.total + ')</button>';
   h += '<button class="btn-pri btn-big" data-act="go" data-n="5">⚡ Hiệp nhanh (5)</button><button class="btn-pri btn-big" data-act="go" data-n="10">🎯 Hiệp chuẩn (10)</button>' +
     '<button class="btn-big" data-act="hard"' + (hardN ? '' : ' disabled') + '>🔥 Câu hay vấp' + (hardN ? ' (' + hardN + ')' : '') + '</button>';
+  if (DATA.listen && DATA.listen.length) h += '<button class="btn-big" data-act="listen">🎧 Nghe mẫu tiếng Anh (' + DATA.listen.length + ')</button>';
   h += '<div class="h">Chủ đề</div><div class="chips"><button class="chip' + (ST.cat === 'all' ? ' on' : '') + '" data-act="cat" data-id="all">Tất cả (' + DATA.cards.filter(hasLang).length + ')</button>';
   DATA.cats.forEach(function (c) {
     var n = DATA.cards.filter(function (x) { return x.cat === c.id && hasLang(x); }).length;
@@ -522,6 +528,45 @@ function glossList() {
   });
   $('#list').innerHTML = h || '<div class="note">Không tìm thấy.</div>';
 }
+/* ---------- tab Nghe: bấm là đọc câu mẫu tiếng Anh, lặp N lần ---------- */
+var LT = 0, LP = null;
+function lWords(t) { return (t.match(/\S+/g) || []).length; }
+function lMin(n, reps) { return Math.max(1, Math.round(n / (150 * cfg().rate) * reps)); }
+function listenStop() { LT++; LP = null; stopSpeak(); }
+function listenRun(ids, reps) {
+  listenStop();
+  var tok = LT, queue = [], qi = 0, si = 0, sents = [];
+  for (var r = 1; r <= reps; r++) ids.forEach(function (id) { queue.push({ id: id, rep: r }); });
+  function next() {
+    if (tok !== LT) return;
+    if (qi >= queue.length) { LP = null; if (view === 'listen') render(); return; }
+    var it = queue[qi];
+    if (si === 0) {
+      var sc = DATA.listen.filter(function (x) { return x.id === it.id; })[0];
+      sents = sc.en.replace(/\n+/g, ' ').match(/[^.!?]+[.!?]+["']?\s*|[^.!?]+$/g) || [sc.en];
+      LP = { id: it.id, rep: it.rep, n: reps };
+      if (view === 'listen') render();
+    }
+    if (si >= sents.length) { qi++; si = 0; setTimeout(next, 800); return; }
+    var ok = speak(sents[si++], 'en', function () { if (tok === LT) setTimeout(next, 120); });
+    if (!ok) { LP = null; if (view === 'listen') render(); }
+  }
+  next();
+}
+function vListen() {
+  var all = DATA.listen || [], tot = 0;
+  all.forEach(function (x) { tot += lWords(x.en); });
+  var h = '<button class="back" data-act="home">← Về</button><div class="h">🎧 Nghe mẫu · tiếng Anh</div><div class="note">Bấm là nghe. Nghe 3 lần, rồi tự nói theo. Tốc độ chỉnh ở ⚙️.</div>';
+  h += LP ? '<button class="btn-pri btn-big" data-act="lstop">⏹ Dừng (lần ' + LP.rep + '/' + LP.n + ')</button>'
+    : '<button class="btn-pri btn-big" data-act="lplay" data-id="*" data-n="3">▶ Nghe tất cả ×3 (~' + lMin(tot, 3) + ' phút)</button>';
+  all.forEach(function (x) {
+    var w = lWords(x.en), on = LP && LP.id === x.id;
+    h += '<div class="ls' + (on ? ' on' : '') + '"><b>' + esc(x.title) + '</b><div class="meta">' + w + ' từ · ~' + lMin(w, 1) + ' phút</div>' +
+      '<div class="row2"><button data-act="lplay" data-id="' + esc(x.id) + '" data-n="1">▶ ×1</button><button data-act="lplay" data-id="' + esc(x.id) + '" data-n="3">▶ ×3</button></div>' +
+      '<p>' + esc(x.en) + '</p></div>';
+  });
+  return h;
+}
 function render() {
   topbar();
   var app = $('#app'), bar = '';
@@ -531,6 +576,7 @@ function render() {
   else if (view === 'summary' && SUM) { app.innerHTML = vSummary(); bar = '<button class="btn-pri" data-act="go" data-n="' + SUM.n + '">🎯 Hiệp nữa</button><button data-act="home">🏠 Về</button>'; }
   else if (view === 'browse') { app.innerHTML = vBrowse(); browseList(); }
   else if (view === 'gloss') { app.innerHTML = vGloss(); glossList(); }
+  else if (view === 'listen') app.innerHTML = vListen();
   else { view = 'home'; app.innerHTML = vHome(); }
   setBar(bar);
   var q = $('#q'); if (q) q.oninput = function () { if (view === 'browse') { browseQ = q.value; browseList(); } else { glossQ = q.value; glossList(); } };
@@ -620,7 +666,10 @@ function act(a, d) {
     case 'resume': S.paused = false; saveSession(); view = 'card'; newCard(); break;
     case 'pause':
       abortRec(); stopSpeak(); if (S) { S.paused = true; saveSession(); } view = 'home'; render(); break;
-    case 'home': abortRec(); stopSpeak(); view = 'home'; render(); window.scrollTo(0, 0); break;
+    case 'listen': view = 'listen'; render(); break;
+    case 'lplay': listenRun(d.id === '*' ? DATA.listen.map(function (x) { return x.id; }) : [d.id], parseInt(d.n, 10) || 1); break;
+    case 'lstop': listenStop(); render(); break;
+    case 'home': listenStop(); abortRec(); stopSpeak(); view = 'home'; render(); window.scrollTo(0, 0); break;
     case 'browse': view = 'browse'; render(); break;
     case 'gloss': view = 'gloss'; render(); break;
     case 'bx': openSet[d.id] = !openSet[d.id]; browseList(); break;
